@@ -1,0 +1,1819 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ABB - Şanslı Bombardir</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+            background: linear-gradient(180deg, #0066CC 0%, #0052A3 50%, #f8f8f8 50%, #ffffff 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .phone-frame {
+            width: 375px;
+            height: 812px;
+            background: linear-gradient(180deg, #0066CC 0%, #0052A3 35%, #f8f8f8 35%, #ffffff 100%);
+            border-radius: 40px;
+            box-shadow: 0 10px 50px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .status-bar {
+            height: 54px;
+            background: transparent;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+            color: white;
+            font-size: 17px;
+            font-weight: 600;
+            padding-top: 10px;
+        }
+
+        .status-icons {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            font-size: 20px;
+        }
+
+        .header {
+            background: transparent;
+            color: white;
+            padding: 20px 20px 15px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .back-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 18px;
+            color: white;
+        }
+
+        .back-btn.visible {
+            display: flex;
+        }
+
+        .profile-pic {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+        }
+
+        .profile-badge {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 22px;
+            height: 22px;
+            background: white;
+            border-radius: 50%;
+            border: 2px solid #0066CC;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
+
+        .greeting {
+            flex: 1;
+        }
+
+        .greeting-title {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 4px;
+            letter-spacing: -0.3px;
+            color: white;
+        }
+
+        .header-icons {
+            display: flex;
+            gap: 15px;
+            font-size: 26px;
+            color: white;
+        }
+
+        .quick-actions {
+            background: transparent;
+            padding: 0 20px 15px;
+            display: flex;
+            gap: 10px;
+            overflow-x: hidden;
+        }
+
+        .quick-action-btn {
+            background: #0066CC;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 25px;
+            font-size: 15px;
+            white-space: nowrap;
+            font-weight: 500;
+        }
+
+        .content {
+            flex: 1;
+            overflow-y: auto;
+            overflow-x: hidden;
+            background: transparent;
+            padding-bottom: 80px;
+        }
+
+        .screen {
+            display: none;
+            animation: fadeIn 0.3s;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Campaign Banner */
+        .campaign-section {
+            padding: 0 20px 20px;
+        }
+
+        .campaign-banner {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            border: 1px solid #e0e0e0;
+            cursor: pointer;
+            transition: transform 0.2s;
+            margin-bottom: 15px;
+        }
+
+        .campaign-banner:active {
+            transform: scale(0.98);
+        }
+
+        .campaign-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+
+        .campaign-title-area {
+            flex: 1;
+        }
+
+        .campaign-badge {
+            color: #0066CC;
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 0px;
+            line-height: 1.2;
+            text-align: center;
+        }
+
+        .campaign-title-area {
+            flex: 1;
+            text-align: center;
+        }
+
+        .campaign-description {
+            color: #666;
+            font-size: 13px;
+            line-height: 1.5;
+            margin-bottom: 15px;
+        }
+
+        .campaign-count {
+            background: #0066CC;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .campaign-arrow {
+            font-size: 24px;
+            color: #0066CC;
+        }
+
+        .campaign-inner {
+            background: #f0f7ff;
+            border-radius: 12px;
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            border: 1px solid #d0e7ff;
+        }
+
+        .campaign-image {
+            width: 60px;
+            height: 60px;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #0066CC, #0052A3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            flex-shrink: 0;
+        }
+
+        .campaign-text {
+            flex: 1;
+            color: #333;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+
+        /* Country Selection */
+        .country-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            padding: 0 20px 20px;
+        }
+
+        .country-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(0, 102, 204, 0.3);
+            border-radius: 20px;
+            padding: 25px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .country-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(0, 102, 204, 0.05), transparent);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .country-card:hover::before {
+            opacity: 1;
+        }
+
+        .country-card:hover {
+            border-color: #0066CC;
+            transform: translateY(-4px);
+            box-shadow: 0 8px 20px rgba(0, 102, 204, 0.3);
+        }
+
+        .country-card.selected {
+            background: linear-gradient(135deg, #0066CC, #0052A3);
+            border-color: #0066CC;
+            box-shadow: 0 8px 25px rgba(0, 102, 204, 0.5);
+        }
+
+        .country-code {
+            font-size: 40px;
+            font-weight: 700;
+            color: #0066CC;
+            margin-bottom: 8px;
+            letter-spacing: -2px;
+            opacity: 0.3;
+        }
+
+        .country-card.selected .country-code {
+            color: white;
+            opacity: 0.5;
+        }
+
+        .country-code {
+            font-size: 64px;
+            margin-bottom: 15px;
+            filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.15));
+        }
+
+        .country-card.selected .country-code {
+            filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.25));
+        }
+
+        .country-flag {
+            font-size: 42px;
+            margin-bottom: 12px;
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.1));
+        }
+
+        .country-name {
+            font-size: 18px;
+            font-weight: 700;
+            color: #0066CC;
+            margin-bottom: 6px;
+        }
+
+        .country-card.selected .country-name {
+            color: white;
+        }
+
+        .country-destination {
+            font-size: 13px;
+            color: #666;
+            font-weight: 500;
+        }
+
+        .country-card.selected .country-destination {
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        /* Dashboard */
+        .dashboard {
+            padding: 20px;
+            background: transparent;
+        }
+
+        .goal-counter {
+            background: linear-gradient(135deg, #0066CC, #0052A3);
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            margin-bottom: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .goal-number {
+            font-size: 64px;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 10px;
+        }
+
+        .goal-label {
+            font-size: 16px;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .goal-breakdown {
+            background: white;
+            border-radius: 16px;
+            padding: 15px;
+            margin-bottom: 20px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .breakdown-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .breakdown-item:last-child {
+            border-bottom: none;
+        }
+
+        .breakdown-label {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .breakdown-value {
+            font-size: 16px;
+            font-weight: 700;
+            color: #0066CC;
+        }
+
+        /* Journey Progress */
+        .journey-section {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .journey-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #0066CC;
+            margin-bottom: 15px;
+        }
+
+        .journey-controls {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+            overflow-x: auto;
+        }
+
+        .stage-btn {
+            padding: 8px 16px;
+            background: #f0f0f0;
+            border: 1px solid #e0e0e0;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .stage-btn.active {
+            background: #0066CC;
+            color: white;
+            border-color: #0066CC;
+        }
+
+        .journey-path {
+            position: relative;
+            height: 400px;
+            background: #f8f8f8;
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .progress-line {
+            position: absolute;
+            left: 50%;
+            top: 40px;
+            bottom: 40px;
+            width: 4px;
+            background: #e0e0e0;
+            transform: translateX(-50%);
+        }
+
+        .progress-fill {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+            background: linear-gradient(180deg, #0066CC, #0052A3);
+            transition: height 0.5s ease;
+        }
+
+        .stage-point {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 60px;
+            background: white;
+            border: 3px solid #e0e0e0;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            cursor: pointer;
+            transition: all 0.3s;
+            z-index: 10;
+        }
+
+        .stage-point.completed {
+            border-color: #0066CC;
+            background: #0066CC;
+            color: white;
+        }
+
+        .stage-point.active {
+            border-color: #0066CC;
+            background: white;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(0, 102, 204, 0.4); }
+            50% { box-shadow: 0 0 0 10px rgba(0, 102, 204, 0); }
+        }
+
+        .stage-label {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            top: 70px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #666;
+            white-space: nowrap;
+        }
+
+        .airplane {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%) translateY(-50%);
+            font-size: 32px;
+            cursor: grab;
+            user-select: none;
+            z-index: 20;
+            transition: top 0.3s ease;
+        }
+
+        .airplane:active {
+            cursor: grabbing;
+        }
+
+        /* Leaderboard */
+        .leaderboard {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .leaderboard-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #0066CC;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .leaderboard-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            background: #f8f8f8;
+            border-radius: 10px;
+            margin-bottom: 8px;
+        }
+
+        .leaderboard-item.user {
+            background: linear-gradient(135deg, #e8f0ff, #d0e7ff);
+            border: 2px solid #0066CC;
+        }
+
+        .leaderboard-rank {
+            font-size: 16px;
+            font-weight: 700;
+            color: #666;
+            min-width: 30px;
+        }
+
+        .leaderboard-rank.medal {
+            font-size: 24px;
+        }
+
+        .leaderboard-name {
+            flex: 1;
+            font-size: 14px;
+            font-weight: 600;
+            color: #000;
+        }
+
+        .leaderboard-goals {
+            font-size: 14px;
+            font-weight: 700;
+            color: #0066CC;
+        }
+
+        .info-box {
+            background: #e8f0ff;
+            border-left: 4px solid #0066CC;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 20px 0;
+        }
+
+        .info-text {
+            color: #333;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #0066CC, #0052A3);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .section-title {
+            color: #0066CC;
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 15px;
+            padding: 0 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 375px;
+            height: 80px;
+            background: white;
+            display: flex;
+            justify-content: space-around;
+            align-items: flex-start;
+            padding: 10px 20px 20px;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            color: #999;
+        }
+
+        .nav-item.active {
+            color: #0066CC;
+        }
+
+        .nav-icon {
+            font-size: 24px;
+        }
+
+        .nav-label {
+            font-size: 11px;
+            font-weight: 500;
+        }
+
+        .nav-add {
+            width: 56px;
+            height: 56px;
+            background: #0066CC;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            color: white;
+            margin-top: -20px;
+        }
+
+        .content::-webkit-scrollbar {
+            width: 0;
+        }
+
+        /* Stage Details */
+        .stage-details {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .stage-header {
+            font-size: 16px;
+            font-weight: 700;
+            color: #0066CC;
+            margin-bottom: 15px;
+        }
+
+        .match-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .match-item {
+            background: #f8f8f8;
+            padding: 12px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .match-teams {
+            font-size: 14px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .match-goals {
+            font-size: 13px;
+            color: #0066CC;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body>
+    <div class="phone-frame">
+        <div class="status-bar">
+            <div>11:10</div>
+            <div class="status-icons">
+                <span>⋮⋮⋮⋮</span>
+                <span>📶</span>
+                <span style="color: #FFD700;">🔋</span>
+            </div>
+        </div>
+
+        <div class="header">
+            <div class="back-btn" id="back-btn" onclick="goBack()">←</div>
+            <div class="profile-pic">
+                👤
+                <div class="profile-badge">🏦</div>
+            </div>
+            <div class="greeting">
+                <div class="greeting-title">Salam, Kənan!</div>
+            </div>
+            <div class="header-icons">
+                <div style="background: linear-gradient(135deg, #FF6B9D, #C239B3); width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px;">🎨</div>
+                <div>👁️</div>
+                <div>🔔</div>
+            </div>
+        </div>
+
+        <div class="quick-actions">
+            <button class="quick-action-btn">Sığorta</button>
+            <button class="quick-action-btn">İnvestisiya 🔔</button>
+            <button class="quick-action-btn">⋮⋮⋮ Bütün məhsullarım</button>
+        </div>
+
+        <div class="content">
+            <!-- Screen 1: Home -->
+            <div class="screen active" id="screen-home">
+                <!-- Balance Card Stack -->
+                <div style="position: relative; padding: 0 20px 20px;">
+                    <div style="background: linear-gradient(135deg, #8BA7B8, #A8BFC9); border-radius: 20px; padding: 25px; position: relative; overflow: hidden;">
+                        <div style="position: absolute; top: -50px; right: -50px; width: 200px; height: 200px; background: linear-gradient(135deg, #5a7a8a, #7a9aaa); border-radius: 20px; transform: rotate(45deg); opacity: 0.3;"></div>
+                        
+                        <div style="position: absolute; top: 25px; right: 25px; width: 120px; height: 75px; background: linear-gradient(135deg, #5073B8, #6B84C9); border-radius: 10px; padding: 10px; display: flex; flex-direction: column; justify-content: space-between;">
+                            <div style="background: #7fba00; color: white; padding: 3px 8px; border-radius: 4px; font-size: 10px; font-weight: 700; width: fit-content;">Gənc kart</div>
+                        </div>
+                        
+                        <div style="font-size: 16px; color: #333; margin-bottom: 8px; font-weight: 500;">Gənc kart</div>
+                        <div style="font-size: 40px; font-weight: 700; color: #000; margin-bottom: 20px; letter-spacing: -1px;">0.00 ₼</div>
+                        <div style="display: flex; align-items: center; gap: 15px; font-size: 15px; color: #333; font-weight: 500;">
+                            <span>VISA •• 7646</span>
+                            <span>10/28</span>
+                            <span>🍎 Pay</span>
+                        </div>
+                        
+                        <div style="display: flex; gap: 10px; margin-top: 20px;">
+                            <button style="flex: 1; background: #0066CC; color: white; border: none; padding: 14px; border-radius: 12px; font-size: 15px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 6px;">
+                                💰 Mədaxil
+                            </button>
+                            <button style="flex: 1; background: #0066CC; color: white; border: none; padding: 14px; border-radius: 12px; font-size: 15px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 6px;">
+                                💳 Ödə
+                            </button>
+                            <button style="flex: 1; background: #0066CC; color: white; border: none; padding: 14px; border-radius: 12px; font-size: 15px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 6px;">
+                                🔄 Köçür
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stats Row -->
+                <div style="display: flex; gap: 10px; padding: 0 20px; margin-bottom: 20px;">
+                    <div style="flex: 1; background: white; border-radius: 15px; padding: 20px 15px; border: 1px solid #e0e0e0;">
+                        <div style="font-size: 32px; margin-bottom: 8px;">💰</div>
+                        <div style="font-size: 20px; font-weight: 700; color: #000; margin-bottom: 3px;">8.56 ₼</div>
+                        <div style="font-size: 13px; color: #666;">Keşbek</div>
+                    </div>
+                    <div style="flex: 1; background: white; border-radius: 15px; padding: 20px 15px; border: 1px solid #e0e0e0;">
+                        <div style="font-size: 32px; margin-bottom: 8px;">🎁</div>
+                        <div style="font-size: 20px; font-weight: 700; color: #000; margin-bottom: 3px;">9.66 ₼</div>
+                        <div style="font-size: 13px; color: #666;">Gözlənilən ƏDV</div>
+                    </div>
+                </div>
+
+                <!-- Campaign Section -->
+                <div class="campaign-section">
+                    <div class="campaign-banner" onclick="startCampaign()">
+                        <div class="campaign-header">
+                            <div class="campaign-title-area">
+                                <div class="campaign-badge">Şanslı Bombardir 🏆</div>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <div class="campaign-count">1</div>
+                                <div class="campaign-arrow">›</div>
+                            </div>
+                        </div>
+                        <div class="campaign-description">
+                            Ölkənizi seçin, dövriyyə edin və hər 20 AZN-ə 1 qol vurun! Seçdiyiniz ölkə çempion olsa, həmin ölkəyə səyahət şansı qazanın!
+                        </div>
+                        <div class="campaign-inner">
+                            <div class="campaign-image">🏆</div>
+                            <div class="campaign-text">
+                                Qalib ölkənizə səyahət şansı və əla hədiyyələr!
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Şablonlar Section -->
+                <div style="padding: 0 20px 20px;">
+                    <div style="color: #000; font-size: 22px; font-weight: 700; margin-bottom: 15px; letter-spacing: -0.3px;">Şablonlar</div>
+                    <div style="background: white; border-radius: 15px; padding: 20px; border: 1px solid #e0e0e0;">
+                        <div style="font-size: 16px; font-weight: 600; color: #000; margin-bottom: 8px;">Qazanc hesabatınız 📊</div>
+                        <div style="font-size: 14px; color: #666; line-height: 1.5;">Aylıq gəlir və xərc hesabatınızı görün</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Screen 2: Country Selection -->
+            <div class="screen" id="screen-country">
+                <div style="padding: 20px 20px 10px;">
+                    <div style="text-align: center; margin-bottom: 5px;">
+                        <div style="color: white; font-size: 18px; font-weight: 700;">Salam, Kənan!</div>
+                        <div style="color: rgba(255, 255, 255, 0.8); font-size: 14px; margin-top: 5px;">İstədiyiniz ölkəni seçin</div>
+                    </div>
+                </div>
+
+                <div class="country-grid">
+                    <div class="country-card" onclick="selectCountry('turkey', 'Türkiyə', '🇹🇷', 'İstanbul')">
+                        <div class="country-code">🇹🇷</div>
+                        <div class="country-name">Türkiyə</div>
+                        <div class="country-destination">Səyahət: İstanbul</div>
+                    </div>
+                    <div class="country-card" onclick="selectCountry('germany', 'Almaniya', '🇩🇪', 'Berlin')">
+                        <div class="country-code">🇩🇪</div>
+                        <div class="country-name">Almaniya</div>
+                        <div class="country-destination">Səyahət: Berlin</div>
+                    </div>
+                    <div class="country-card" onclick="selectCountry('spain', 'İspaniya', '🇪🇸', 'Barselona')">
+                        <div class="country-code">🇪🇸</div>
+                        <div class="country-name">İspaniya</div>
+                        <div class="country-destination">Səyahət: Barselona</div>
+                    </div>
+                    <div class="country-card" onclick="selectCountry('france', 'Fransa', '🇫🇷', 'Paris')">
+                        <div class="country-code">🇫🇷</div>
+                        <div class="country-name">Fransa</div>
+                        <div class="country-destination">Səyahət: Paris</div>
+                    </div>
+                    <div class="country-card" onclick="selectCountry('brazil', 'Braziliya', '🇧🇷', 'Rio')">
+                        <div class="country-code">🇧🇷</div>
+                        <div class="country-name">Braziliya</div>
+                        <div class="country-destination">Səyahət: Rio</div>
+                    </div>
+                    <div class="country-card" onclick="selectCountry('argentina', 'Argentina', '🇦🇷', 'Buenos Aires')">
+                        <div class="country-code">🇦🇷</div>
+                        <div class="country-name">Argentina</div>
+                        <div class="country-destination">Səyahət: Buenos Aires</div>
+                    </div>
+                    <div class="country-card" onclick="selectCountry('portugal', 'Portuqaliya', '🇵🇹', 'Lissabon')">
+                        <div class="country-code">🇵🇹</div>
+                        <div class="country-name">Portuqaliya</div>
+                        <div class="country-destination">Səyahət: Lissabon</div>
+                    </div>
+                    <div class="country-card" onclick="selectCountry('england', 'İngiltərə', '🇬🇧', 'London')">
+                        <div class="country-code">🇬🇧</div>
+                        <div class="country-name">İngiltərə</div>
+                        <div class="country-destination">Səyahət: London</div>
+                    </div>
+                </div>
+
+                <div style="padding: 0 20px 20px;">
+                    <button class="btn-primary" id="country-next-btn" disabled onclick="showDashboard()">
+                        Kampaniyaya Başla
+                    </button>
+                </div>
+            </div>
+
+            <!-- Screen 3: Dashboard -->
+            <div class="screen" id="screen-dashboard">
+                <div class="dashboard">
+                    <div class="goal-counter">
+                        <div class="goal-number" id="total-goals">0</div>
+                        <div class="goal-label">Toplam Qollarınız ⚽</div>
+                    </div>
+
+                    <div class="goal-breakdown">
+                        <div class="breakdown-item" style="cursor: pointer;" onclick="toggleTurnoverDetails()">
+                            <div class="breakdown-label">💰 Dövriyyə qolları</div>
+                            <div class="breakdown-value"><span id="turnover-goals">0</span> qol ›</div>
+                        </div>
+                        <div id="turnover-details" style="display: none; padding: 15px; background: #f8f8f8; border-radius: 10px; margin-top: 10px;">
+                            <div style="font-size: 14px; font-weight: 700; color: #0066CC; margin-bottom: 10px;">Qol Qazandıran Əməliyyatlar</div>
+                            <div id="turnover-transactions" style="font-size: 13px; color: #333; line-height: 1.8;">
+                                <div style="padding: 10px; background: white; border-radius: 8px; margin-bottom: 8px;">
+                                    <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+                                        <span>Market alış-veriş</span>
+                                        <span style="font-weight: 700;">45 AZN = 2 qol</span>
+                                    </div>
+                                    <div style="font-size: 12px; color: #999;">15 Yanvar 2026, 14:30</div>
+                                </div>
+                                <div style="padding: 10px; background: white; border-radius: 8px; margin-bottom: 8px;">
+                                    <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+                                        <span>Restoran</span>
+                                        <span style="font-weight: 700;">80 AZN = 4 qol</span>
+                                    </div>
+                                    <div style="font-size: 12px; color: #999;">18 Yanvar 2026, 19:15</div>
+                                </div>
+                                <div style="padding: 10px; background: white; border-radius: 8px; margin-bottom: 8px;">
+                                    <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+                                        <span>Online alış-veriş</span>
+                                        <span style="font-weight: 700;">120 AZN = 6 qol</span>
+                                    </div>
+                                    <div style="font-size: 12px; color: #999;">22 Yanvar 2026, 11:00</div>
+                                </div>
+                            </div>
+                            <div style="background: #fff5f5; padding: 12px; border-radius: 8px; margin-top: 10px; border-left: 3px solid #FF3B30;">
+                                <div style="font-size: 12px; color: #FF3B30; font-weight: 700; margin-bottom: 4px;">⚠️ Vacib Qeyd</div>
+                                <div style="font-size: 12px; color: #666; line-height: 1.5;">
+                                    Əməliyyat geri qaytarılarsa (reverse), qazanılan qollar da avtomatik olaraq ləğv edilir.
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="breakdown-item" style="cursor: pointer;" onclick="toggleTeamGoals()">
+                            <div class="breakdown-label">🏆 <span id="team-name">Türkiyə</span>nin vurduğu qollar</div>
+                            <div class="breakdown-value">+<span id="team-goals">0</span> qol ›</div>
+                        </div>
+                        <div id="team-goals-details" style="display: none; padding: 15px; background: #f8f8f8; border-radius: 10px; margin-top: 10px;">
+                            <div style="font-size: 14px; font-weight: 700; color: #0066CC; margin-bottom: 10px;">Komanda Qolları (Oyunlara görə)</div>
+                            <div id="team-matches" style="font-size: 13px; color: #333; line-height: 1.8;">
+                                <div style="padding: 10px; background: white; border-radius: 8px; margin-bottom: 8px;">
+                                    <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+                                        <span>🇹🇷 Türkiyə 2-1 Portuqaliya</span>
+                                        <span style="font-weight: 700; color: #4CD964;">+2 qol</span>
+                                    </div>
+                                    <div style="font-size: 12px; color: #999;">Qrup mərhələsi - Oyun 1</div>
+                                </div>
+                                <div style="padding: 10px; background: white; border-radius: 8px; margin-bottom: 8px;">
+                                    <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+                                        <span>🇹🇷 Türkiyə 1-0 İtaliya</span>
+                                        <span style="font-weight: 700; color: #4CD964;">+1 qol</span>
+                                    </div>
+                                    <div style="font-size: 12px; color: #999;">Qrup mərhələsi - Oyun 2</div>
+                                </div>
+                                <div style="padding: 10px; background: white; border-radius: 8px; margin-bottom: 8px;">
+                                    <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+                                        <span>🇹🇷 Türkiyə 3-2 Çexiya</span>
+                                        <span style="font-weight: 700; color: #4CD964;">+3 qol</span>
+                                    </div>
+                                    <div style="font-size: 12px; color: #999;">Qrup mərhələsi - Oyun 3</div>
+                                </div>
+                                <div style="padding: 10px; background: white; border-radius: 8px; margin-bottom: 8px;">
+                                    <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+                                        <span>🇹🇷 Türkiyə 2-0 İspaniya</span>
+                                        <span style="font-weight: 700; color: #4CD964;">+2 qol</span>
+                                    </div>
+                                    <div style="font-size: 12px; color: #999;">1/8 Final</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Journey Section -->
+                    <div class="journey-section">
+                        <div class="journey-title">✈️ Turnir Proqressi</div>
+                        <div class="journey-controls">
+                            <button class="stage-btn active" onclick="moveToStageManual('group')">Qrup</button>
+                            <button class="stage-btn" onclick="moveToStageManual('r16')">1/8 Final</button>
+                            <button class="stage-btn" onclick="moveToStageManual('quarter')">1/4 Final</button>
+                            <button class="stage-btn" onclick="moveToStageManual('semi')">Yarımfinal</button>
+                            <button class="stage-btn" onclick="moveToStageManual('final')">Final</button>
+                        </div>
+                        <div class="journey-path">
+                            <div class="progress-line">
+                                <div class="progress-fill" id="progress-fill" style="height: 0%"></div>
+                            </div>
+                            <div class="airplane" id="airplane" style="top: 40px;">✈️</div>
+                            <div class="stage-point completed" style="top: 40px;" onclick="moveToStage('group')">
+                                ⚽
+                                <div class="stage-label">Qrup</div>
+                            </div>
+                            <div class="stage-point" style="top: 120px;" onclick="moveToStage('r16')">
+                                🔒
+                                <div class="stage-label">1/8 Final</div>
+                            </div>
+                            <div class="stage-point" style="top: 200px;" onclick="moveToStage('quarter')">
+                                🔒
+                                <div class="stage-label">1/4 Final</div>
+                            </div>
+                            <div class="stage-point" style="top: 280px;" onclick="moveToStage('semi')">
+                                🔒
+                                <div class="stage-label">Yarımfinal</div>
+                            </div>
+                            <div class="stage-point" style="top: 360px;" onclick="moveToStage('final')">
+                                🔒
+                                <div class="stage-label">Final</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Stage Details -->
+                    <div class="stage-details" id="stage-details">
+                        <div class="stage-header">🏆 Qrup Mərhələsi</div>
+                        <div class="match-list">
+                            <div class="match-item">
+                                <div class="match-teams">Oyun 1</div>
+                                <div class="match-goals">Min 20 AZN = 1 qol</div>
+                            </div>
+                            <div class="match-item">
+                                <div class="match-teams">Oyun 2</div>
+                                <div class="match-goals">Min 20 AZN = 1 qol</div>
+                            </div>
+                            <div class="match-item">
+                                <div class="match-teams">Oyun 3</div>
+                                <div class="match-goals">Min 20 AZN = 1 qol</div>
+                            </div>
+                        </div>
+                        <div class="info-box" style="margin-top: 15px;">
+                            <div class="info-text">
+                                <strong style="color: #0066CC;">Qol limiti:</strong> Max 150 qol × 1.0 = 150 qol
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Leaderboard -->
+                    <div class="leaderboard">
+                        <div class="leaderboard-title">
+                            🏆 Şanslı Bombardirlər - <span id="leaderboard-country">Türkiyə</span>
+                        </div>
+                        <div class="leaderboard-item">
+                            <div class="leaderboard-rank medal">🥇</div>
+                            <div class="leaderboard-name">Ayşə M.</div>
+                            <div class="leaderboard-goals">47 qol</div>
+                        </div>
+                        <div class="leaderboard-item">
+                            <div class="leaderboard-rank medal">🥈</div>
+                            <div class="leaderboard-name">Elvin R.</div>
+                            <div class="leaderboard-goals">42 qol</div>
+                        </div>
+                        <div class="leaderboard-item">
+                            <div class="leaderboard-rank medal">🥉</div>
+                            <div class="leaderboard-name">Nigar K.</div>
+                            <div class="leaderboard-goals">38 qol</div>
+                        </div>
+                        <div class="leaderboard-item">
+                            <div class="leaderboard-rank">4</div>
+                            <div class="leaderboard-name">Rəşad T.</div>
+                            <div class="leaderboard-goals">35 qol</div>
+                        </div>
+                        <div class="leaderboard-item user">
+                            <div class="leaderboard-rank" style="color: #0066CC;">5</div>
+                            <div class="leaderboard-name" style="color: #0066CC;">🎯 Siz (Kənan A.)</div>
+                            <div class="leaderboard-goals">32 qol</div>
+                        </div>
+                    </div>
+
+                    <div class="info-box">
+                        <div class="info-text">
+                            <strong style="color: #0066CC;">💡 Qol Sistemi:</strong><br>
+                            Hər mərhələdə maksimum qol limiti və hər qolun dəyəri üçün nisbət var. Nə qədər erkən qoşulsanız, bir o qədər çox şans əldə edirsiniz!
+                        </div>
+                    </div>
+
+                    <!-- Prizes Section -->
+                    <div style="background: white; border-radius: 20px; padding: 20px; margin-top: 20px; border: 2px solid #0066CC;">
+                        <div style="text-align: center; margin-bottom: 15px;">
+                            <div style="font-size: 32px; margin-bottom: 8px;">🎁</div>
+                            <div style="font-size: 20px; font-weight: 700; color: #0066CC;">Hədiyyələr</div>
+                        </div>
+                        
+                        <div style="background: linear-gradient(135deg, #4CD964, #3DB855); padding: 18px; border-radius: 15px; margin-bottom: 15px; box-shadow: 0 4px 12px rgba(76, 217, 100, 0.3);">
+                            <div style="color: white; font-weight: 700; font-size: 18px; margin-bottom: 8px;">✈️ GRAND PRİZE</div>
+                            <div style="color: rgba(255,255,255,0.95); font-size: 14px; line-height: 1.6;">
+                                <strong>1 qalib:</strong> Qalib ölkəyə 2 nəfərlik VİP səyahət<br>
+                                • Gedib-gəlmə aviabilet<br>
+                                • 5★ Otel (5 gecə)<br>
+                                • Oyun biletləri<br>
+                                • Səyahət sığortası
+                            </div>
+                        </div>
+
+                        <div style="background: #f8f8f8; padding: 15px; border-radius: 12px;">
+                            <div style="font-weight: 700; color: #0066CC; margin-bottom: 10px; font-size: 15px;">🎁 Digər Mükafatlar:</div>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 13px; color: #333;">
+                                <div>• PlayStation 5</div>
+                                <div>• iPhone 16 Pro</div>
+                                <div>• Premium kartlar</div>
+                                <div>• Samsung S25</div>
+                                <div>• Apple Watch</div>
+                                <div>• AirPods Pro</div>
+                                <div>• 1000₼ keşbek</div>
+                                <div>• Və s.</div>
+                            </div>
+                        </div>
+                        
+                        <div style="background: #e8f0ff; padding: 12px; border-radius: 10px; margin-top: 15px; text-align: center;">
+                            <div style="font-size: 13px; color: #0066CC; font-weight: 600;">
+                                💫 Çox qol = Çox şans = Böyük hədiyyə!
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Campaign Terms Button -->
+                    <div style="text-align: center; margin-top: 20px;">
+                        <button class="btn-primary" style="background: white; color: #0066CC; border: 2px solid #0066CC;" onclick="showTerms()">
+                            📋 Kampaniya Şərtləri
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Screen 4: Terms & Conditions -->
+            <div class="screen" id="screen-terms">
+                <div class="dashboard">
+                    <div style="background: white; border-radius: 20px; padding: 25px; margin-bottom: 20px; border: 2px solid #0066CC;">
+                        <div style="text-align: center; margin-bottom: 20px;">
+                            <div style="font-size: 48px; margin-bottom: 10px;">📋</div>
+                            <div style="font-size: 24px; font-weight: 700; color: #0066CC;">Kampaniya Şərtləri</div>
+                        </div>
+
+                        <div style="font-size: 14px; line-height: 1.8; color: #333;">
+                            <div style="background: linear-gradient(135deg, #0066CC, #0052A3); padding: 15px; border-radius: 12px; margin-bottom: 20px;">
+                                <div style="color: white; font-weight: 700; margin-bottom: 8px;">🏆 ƏSAS MƏQSƏD</div>
+                                <div style="color: rgba(255,255,255,0.9); font-size: 13px;">
+                                    Ölkənizi seçin, dövriyyə edin və qol toplayın. Ölkəniz çempion olduqda lotoreyaya qatılın və səyahət qazanın!
+                                </div>
+                            </div>
+
+                            <div style="margin-bottom: 20px;">
+                                <div style="color: #0066CC; font-weight: 700; margin-bottom: 10px; font-size: 16px;">⚽ QOL SİSTEMİ</div>
+                                <div style="background: #f8f8f8; padding: 12px; border-radius: 8px; margin-bottom: 8px;">
+                                    <strong>Hər 20 AZN dövriyyə = 1 Qol</strong>
+                                </div>
+                                <div style="background: #fff5f5; padding: 12px; border-radius: 8px; margin-bottom: 8px; border-left: 3px solid #FF3B30;">
+                                    <strong style="color: #FF3B30;">⚠️ Vacib:</strong> Əməliyyat geri qaytarılarsa (reverse), qazanılan qollar da avtomatik ləğv edilir.
+                                </div>
+                                <div style="background: #f8f8f8; padding: 12px; border-radius: 8px; margin-bottom: 8px;">
+                                    <strong>İki növ qol:</strong><br>
+                                    • Dövriyyə qolları (siz qazanırsınız)<br>
+                                    • Komanda qolları (ölkəniz vurur)
+                                </div>
+                                <div style="background: #f8f8f8; padding: 12px; border-radius: 8px;">
+                                    <strong>Toplam Qol =</strong> Dövriyyə qolları + Komanda qolları
+                                </div>
+                            </div>
+
+                            <div style="margin-bottom: 20px;">
+                                <div style="color: #0066CC; font-weight: 700; margin-bottom: 10px; font-size: 16px;">🎯 PROQRESSIV LIMIT SİSTEMİ</div>
+                                <div style="background: #fff5f0; padding: 12px; border-radius: 8px; margin-bottom: 8px; border-left: 4px solid #FF9500;">
+                                    <strong>Erkən qoşulanlar daha çox qol qazanır!</strong><br>
+                                    Hər mərhələdə maksimum qol limiti var. Gec qoşulan məhdud qol qazanır.
+                                </div>
+                                <table style="width: 100%; border-collapse: collapse; margin-top: 10px;">
+                                    <tr style="background: #0066CC; color: white;">
+                                        <th style="padding: 10px; text-align: left; border-radius: 8px 0 0 0;">Mərhələ</th>
+                                        <th style="padding: 10px; text-align: center; border-radius: 0 8px 0 0;">Maksimum Qol Limiti</th>
+                                    </tr>
+                                    <tr style="background: #f8f8f8;">
+                                        <td style="padding: 10px; border-bottom: 1px solid #e0e0e0;">Qrup mərhələsi (3 oyun)</td>
+                                        <td style="padding: 10px; text-align: center; border-bottom: 1px solid #e0e0e0; font-weight: 700; color: #4CD964;">✨ Limit yoxdur</td>
+                                    </tr>
+                                    <tr>
+                                        <td style="padding: 10px; border-bottom: 1px solid #e0e0e0;">1/8 Final</td>
+                                        <td style="padding: 10px; text-align: center; border-bottom: 1px solid #e0e0e0; font-weight: 700; color: #0066CC;">Max 40 qol</td>
+                                    </tr>
+                                    <tr style="background: #f8f8f8;">
+                                        <td style="padding: 10px; border-bottom: 1px solid #e0e0e0;">1/4 Final</td>
+                                        <td style="padding: 10px; text-align: center; border-bottom: 1px solid #e0e0e0; font-weight: 700; color: #0066CC;">Max 30 qol</td>
+                                    </tr>
+                                    <tr>
+                                        <td style="padding: 10px; border-bottom: 1px solid #e0e0e0;">Yarımfinal</td>
+                                        <td style="padding: 10px; text-align: center; border-bottom: 1px solid #e0e0e0; font-weight: 700; color: #FF9500;">Max 20 qol</td>
+                                    </tr>
+                                    <tr style="background: #f8f8f8;">
+                                        <td style="padding: 10px;">Final</td>
+                                        <td style="padding: 10px; text-align: center; font-weight: 700; color: #FF3B30;">Max 10 qol</td>
+                                    </tr>
+                                </table>
+                                <div style="background: linear-gradient(135deg, #e8f0ff, #d0e7ff); padding: 15px; border-radius: 12px; margin-top: 15px; border: 2px solid #0066CC;">
+                                    <div style="font-size: 15px; font-weight: 700; color: #0066CC; margin-bottom: 10px;">📐 HESABLAMA NÜMUNƏSİ</div>
+                                    <div style="font-size: 13px; line-height: 1.7;">
+                                        <strong>Ssenari:</strong> 1/4 Finalda qoşulursunuz və 100,000 AZN dövriyyə edirsiniz.<br><br>
+                                        <strong>Hesablama:</strong> 100,000 ÷ 20 = 5,000 qol<br>
+                                        <strong>Limit:</strong> 1/4 Finalda maksimum 30 qol<br>
+                                        <strong>Alacaq:</strong> <span style="color: #0066CC; font-weight: 700; font-size: 16px;">30 qol ✅</span><br><br>
+                                        <strong>Komanda bonusu:</strong> Türkiyə 14 qol vurdu = +14 qol<br>
+                                        <strong>Toplam:</strong> 30 + 14 = <span style="color: #0066CC; font-weight: 700; font-size: 16px;">44 qol ✅</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div style="margin-bottom: 20px;">
+                                <div style="color: #0066CC; font-weight: 700; margin-bottom: 10px; font-size: 16px;">🎁 HƏDİYYƏLƏR</div>
+                                <div style="background: linear-gradient(135deg, #4CD964, #3DB855); padding: 15px; border-radius: 12px; color: white; margin-bottom: 8px;">
+                                    <div style="font-weight: 700; margin-bottom: 5px;">✈️ GRAND PRİZE</div>
+                                    <div style="font-size: 13px; opacity: 0.95;">Qalib ölkəyə səyahət (1 nəfər)</div>
+                                </div>
+                                <div style="background: #f8f8f8; padding: 12px; border-radius: 8px;">
+                                    <strong>Digər hədiyyələr:</strong><br>
+                                    • PlayStation 5<br>
+                                    • Premium bank kartları<br>
+                                    • Mobil telefonlar<br>
+                                    • Və s.
+                                </div>
+                            </div>
+
+                            <div style="margin-bottom: 20px;">
+                                <div style="color: #0066CC; font-weight: 700; margin-bottom: 10px; font-size: 16px;">📊 LOTOREYA</div>
+                                <div style="background: #f8f8f8; padding: 12px; border-radius: 8px; margin-bottom: 8px;">
+                                    <strong>Şərt:</strong> Seçdiyiniz ölkə ÇEMPİON olmalıdır
+                                </div>
+                                <div style="background: #f8f8f8; padding: 12px; border-radius: 8px; margin-bottom: 8px;">
+                                    <strong>Şans:</strong> Hər qol = 1 lotoreya şansı
+                                </div>
+                                <div style="background: #f8f8f8; padding: 12px; border-radius: 8px;">
+                                    <strong>Mexanizm:</strong> Çox qol toplayan daha çox şans qazanır
+                                </div>
+                            </div>
+
+                            <div style="background: #e8f0ff; padding: 15px; border-radius: 12px; border: 2px solid #0066CC;">
+                                <div style="color: #0066CC; font-weight: 700; margin-bottom: 8px;">💡 MİSAL</div>
+                                <div style="font-size: 13px; color: #333;">
+                                    <strong>Kənan:</strong> Qrupdan başladı, 800 AZN dövriyyə (40 qol - limit yoxdur) + Türkiyə 14 qol vurdu = 54 qol toplam<br><br>
+                                    <strong>Nigar:</strong> 1/4-dən başladı, 100,000 AZN dövriyyə (5000 qol hesablandı amma limit 30 qol) + Türkiyə 14 qol = 44 qol toplam<br><br>
+                                    Türkiyə çempion oldu → Hər ikisi lotoreyada, Kənan-ın şansı daha çoxdur çünki erkən qoşuldu!
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bottom-nav">
+            <div class="nav-item active">
+                <div class="nav-icon">🏠</div>
+                <div class="nav-label">Əsas</div>
+            </div>
+            <div class="nav-item">
+                <div class="nav-icon">🕐</div>
+                <div class="nav-label">Tarixçə</div>
+            </div>
+            <div class="nav-add">+</div>
+            <div class="nav-item">
+                <div class="nav-icon">📊</div>
+                <div class="nav-label">Kəşf et</div>
+            </div>
+            <div class="nav-item">
+                <div class="nav-icon">⋮⋮⋮</div>
+                <div class="nav-label">Daha çox</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let selectedCountry = null;
+        let currentStage = 'group';
+        let rawTurnoverGoals = 0;
+        let calculatedTurnoverGoals = 0;
+        let teamGoals = 0;
+
+        // Stage-based goal scenarios
+        const stageGoalsData = {
+            group: {
+                turnover: 15,
+                team: 6,
+                total: 21,
+                transactions: [
+                    { name: 'Market alış-veriş', amount: 45, goals: 2, date: '15 Yanvar 2026, 14:30' },
+                    { name: 'Restoran', amount: 80, goals: 4, date: '18 Yanvar 2026, 19:15' },
+                    { name: 'Online alış-veriş', amount: 120, goals: 6, date: '22 Yanvar 2026, 11:00' },
+                    { name: 'Benzin', amount: 60, goals: 3, date: '25 Yanvar 2026, 08:45' }
+                ],
+                matches: [
+                    { match: '🇹🇷 Türkiyə 2-1 Portuqaliya', goals: 2, stage: 'Qrup - Oyun 1' },
+                    { match: '🇹🇷 Türkiyə 1-0 İtaliya', goals: 1, stage: 'Qrup - Oyun 2' },
+                    { match: '🇹🇷 Türkiyə 3-2 Çexiya', goals: 3, stage: 'Qrup - Oyun 3' }
+                ]
+            },
+            r16: {
+                turnover: 23,
+                team: 8,
+                total: 31,
+                transactions: [
+                    { name: 'Market alış-veriş', amount: 45, goals: 2, date: '15 Yanvar 2026, 14:30' },
+                    { name: 'Restoran', amount: 80, goals: 4, date: '18 Yanvar 2026, 19:15' },
+                    { name: 'Online alış-veriş', amount: 120, goals: 6, date: '22 Yanvar 2026, 11:00' },
+                    { name: 'Benzin', amount: 60, goals: 3, date: '25 Yanvar 2026, 08:45' },
+                    { name: 'Apteka', amount: 40, goals: 2, date: '28 Yanvar 2026, 16:20' },
+                    { name: 'Geyim mağazası', amount: 120, goals: 6, date: '02 Fevral 2026, 13:10' }
+                ],
+                matches: [
+                    { match: '🇹🇷 Türkiyə 2-1 Portuqaliya', goals: 2, stage: 'Qrup - Oyun 1' },
+                    { match: '🇹🇷 Türkiyə 1-0 İtaliya', goals: 1, stage: 'Qrup - Oyun 2' },
+                    { match: '🇹🇷 Türkiyə 3-2 Çexiya', goals: 3, stage: 'Qrup - Oyun 3' },
+                    { match: '🇹🇷 Türkiyə 2-0 İspaniya', goals: 2, stage: '1/8 Final' }
+                ]
+            },
+            quarter: {
+                turnover: 32,
+                team: 10,
+                total: 42,
+                transactions: [
+                    { name: 'Market alış-veriş', amount: 45, goals: 2, date: '15 Yanvar 2026, 14:30' },
+                    { name: 'Restoran', amount: 80, goals: 4, date: '18 Yanvar 2026, 19:15' },
+                    { name: 'Online alış-veriş', amount: 120, goals: 6, date: '22 Yanvar 2026, 11:00' },
+                    { name: 'Benzin', amount: 60, goals: 3, date: '25 Yanvar 2026, 08:45' },
+                    { name: 'Apteka', amount: 40, goals: 2, date: '28 Yanvar 2026, 16:20' },
+                    { name: 'Geyim mağazası', amount: 120, goals: 6, date: '02 Fevral 2026, 13:10' },
+                    { name: 'Supermarket', amount: 90, goals: 4, date: '05 Fevral 2026, 18:30' },
+                    { name: 'Kafe', amount: 50, goals: 2, date: '08 Fevral 2026, 12:15' },
+                    { name: 'Texnika mağazası', amount: 60, goals: 3, date: '11 Fevral 2026, 15:45' }
+                ],
+                matches: [
+                    { match: '🇹🇷 Türkiyə 2-1 Portuqaliya', goals: 2, stage: 'Qrup - Oyun 1' },
+                    { match: '🇹🇷 Türkiyə 1-0 İtaliya', goals: 1, stage: 'Qrup - Oyun 2' },
+                    { match: '🇹🇷 Türkiyə 3-2 Çexiya', goals: 3, stage: 'Qrup - Oyun 3' },
+                    { match: '🇹🇷 Türkiyə 2-0 İspaniya', goals: 2, stage: '1/8 Final' },
+                    { match: '🇹🇷 Türkiyə 2-1 Almaniya', goals: 2, stage: '1/4 Final' }
+                ]
+            },
+            semi: {
+                turnover: 38,
+                team: 12,
+                total: 50,
+                transactions: [
+                    { name: 'Market alış-veriş', amount: 45, goals: 2, date: '15 Yanvar 2026, 14:30' },
+                    { name: 'Restoran', amount: 80, goals: 4, date: '18 Yanvar 2026, 19:15' },
+                    { name: 'Online alış-veriş', amount: 120, goals: 6, date: '22 Yanvar 2026, 11:00' },
+                    { name: 'Benzin', amount: 60, goals: 3, date: '25 Yanvar 2026, 08:45' },
+                    { name: 'Apteka', amount: 40, goals: 2, date: '28 Yanvar 2026, 16:20' },
+                    { name: 'Geyim mağazası', amount: 120, goals: 6, date: '02 Fevral 2026, 13:10' },
+                    { name: 'Supermarket', amount: 90, goals: 4, date: '05 Fevral 2026, 18:30' },
+                    { name: 'Kafe', amount: 50, goals: 2, date: '08 Fevral 2026, 12:15' },
+                    { name: 'Texnika mağazası', amount: 60, goals: 3, date: '11 Fevral 2026, 15:45' },
+                    { name: 'Eczane', amount: 40, goals: 2, date: '14 Fevral 2026, 10:30' },
+                    { name: 'Kitab mağazası', amount: 80, goals: 4, date: '17 Fevral 2026, 14:20' }
+                ],
+                matches: [
+                    { match: '🇹🇷 Türkiyə 2-1 Portuqaliya', goals: 2, stage: 'Qrup - Oyun 1' },
+                    { match: '🇹🇷 Türkiyə 1-0 İtaliya', goals: 1, stage: 'Qrup - Oyun 2' },
+                    { match: '🇹🇷 Türkiyə 3-2 Çexiya', goals: 3, stage: 'Qrup - Oyun 3' },
+                    { match: '🇹🇷 Türkiyə 2-0 İspaniya', goals: 2, stage: '1/8 Final' },
+                    { match: '🇹🇷 Türkiyə 2-1 Almaniya', goals: 2, stage: '1/4 Final' },
+                    { match: '🇹🇷 Türkiyə 2-0 Fransa', goals: 2, stage: 'Yarımfinal' }
+                ]
+            },
+            final: {
+                turnover: 42,
+                team: 15,
+                total: 57,
+                transactions: [
+                    { name: 'Market alış-veriş', amount: 45, goals: 2, date: '15 Yanvar 2026, 14:30' },
+                    { name: 'Restoran', amount: 80, goals: 4, date: '18 Yanvar 2026, 19:15' },
+                    { name: 'Online alış-veriş', amount: 120, goals: 6, date: '22 Yanvar 2026, 11:00' },
+                    { name: 'Benzin', amount: 60, goals: 3, date: '25 Yanvar 2026, 08:45' },
+                    { name: 'Apteka', amount: 40, goals: 2, date: '28 Yanvar 2026, 16:20' },
+                    { name: 'Geyim mağazası', amount: 120, goals: 6, date: '02 Fevral 2026, 13:10' },
+                    { name: 'Supermarket', amount: 90, goals: 4, date: '05 Fevral 2026, 18:30' },
+                    { name: 'Kafe', amount: 50, goals: 2, date: '08 Fevral 2026, 12:15' },
+                    { name: 'Texnika mağazası', amount: 60, goals: 3, date: '11 Fevral 2026, 15:45' },
+                    { name: 'Eczane', amount: 40, goals: 2, date: '14 Fevral 2026, 10:30' },
+                    { name: 'Kitab mağazası', amount: 80, goals: 4, date: '17 Fevral 2026, 14:20' },
+                    { name: 'Park alış-veriş', amount: 80, goals: 4, date: '20 Fevral 2026, 16:00' }
+                ],
+                matches: [
+                    { match: '🇹🇷 Türkiyə 2-1 Portuqaliya', goals: 2, stage: 'Qrup - Oyun 1' },
+                    { match: '🇹🇷 Türkiyə 1-0 İtaliya', goals: 1, stage: 'Qrup - Oyun 2' },
+                    { match: '🇹🇷 Türkiyə 3-2 Çexiya', goals: 3, stage: 'Qrup - Oyun 3' },
+                    { match: '🇹🇷 Türkiyə 2-0 İspaniya', goals: 2, stage: '1/8 Final' },
+                    { match: '🇹🇷 Türkiyə 2-1 Almaniya', goals: 2, stage: '1/4 Final' },
+                    { match: '🇹🇷 Türkiyə 2-0 Fransa', goals: 2, stage: 'Yarımfinal' },
+                    { match: '🇹🇷 Türkiyə 3-2 Argentina', goals: 3, stage: 'FİNAL 🏆' }
+                ]
+            }
+        };
+
+        // PROGRESSIVE CAP SYSTEM: Only Max Limits (No Multiplier)
+        const stageConfig = {
+            group: { 
+                maxGoals: null,  // No limit
+                label: 'Qrup Mərhələsi', 
+                matches: 3,
+                description: '3 oyun, hər oyun minimum 20 AZN'
+            },
+            r16: { 
+                maxGoals: 40,
+                label: '1/8 Final', 
+                matches: 1,
+                description: '1 oyun, minimum 20 AZN'
+            },
+            quarter: { 
+                maxGoals: 30,
+                label: '1/4 Final', 
+                matches: 1,
+                description: '1 oyun, minimum 20 AZN'
+            },
+            semi: { 
+                maxGoals: 20,
+                label: 'Yarımfinal', 
+                matches: 1,
+                description: '1 oyun, minimum 20 AZN'
+            },
+            final: { 
+                maxGoals: 10,
+                label: 'Final', 
+                matches: 1,
+                description: '1 oyun, minimum 20 AZN'
+            }
+        };
+
+        const stagePositions = {
+            group: 40,
+            r16: 120,
+            quarter: 200,
+            semi: 280,
+            final: 360
+        };
+
+        // Calculate goals with HYBRID SYSTEM
+        function calculateGoalsForStage(turnover, stage) {
+            // Step 1: Calculate raw goals (20 AZN = 1 goal)
+            const rawGoals = Math.floor(turnover / 20);
+            
+            // Step 2: Apply MAX LIMIT
+            const config = stageConfig[stage];
+            const cappedGoals = Math.min(rawGoals, config.maxGoals);
+            
+            // Step 3: Apply MULTIPLIER
+            const finalGoals = Math.round(cappedGoals * config.multiplier);
+            
+            return {
+                raw: rawGoals,
+                capped: cappedGoals,
+                final: finalGoals,
+                limit: config.maxGoals,
+                multiplier: config.multiplier
+            };
+        }
+
+        // Simulate turnover for testing
+        function simulateTurnover(amount) {
+            const result = calculateGoalsForStage(amount, currentStage);
+            
+            rawTurnoverGoals += result.raw;
+            calculatedTurnoverGoals += result.final;
+            
+            alert(`💰 Dövriyyə: ${amount} AZN
+                   
+🎯 Hesablama:
+Raw qollar: ${result.raw} qol (${amount}/20)
+Limit tətbiq: ${result.capped} qol (max ${result.limit})
+Çarpan tətbiq: ${result.final} qol (×${result.multiplier})
+
+📊 Toplam:
+Ümumi dövriyyə qolları: ${calculatedTurnoverGoals} qol
+${selectedCountry.name} qolları: ${teamGoals} qol
+TOPLAM: ${calculatedTurnoverGoals + teamGoals} qol`);
+            
+            updateGoals();
+        }
+
+        // Add team goals when country scores
+        function addTeamGoal(goals) {
+            teamGoals += goals;
+            
+            alert(`⚽ ${selectedCountry.flag} ${selectedCountry.name} ${goals} qol vurdu!
+                   
+Komanda qolları: +${goals}
+Sizin qollarınıza əlavə olundu!
+
+Yeni toplam: ${calculatedTurnoverGoals + teamGoals} qol`);
+            
+            updateGoals();
+        }
+
+        function startCampaign() {
+            document.getElementById('screen-home').classList.remove('active');
+            document.getElementById('screen-country').classList.add('active');
+            document.getElementById('back-btn').classList.add('visible');
+        }
+
+        function selectCountry(id, name, flag, destination) {
+            document.querySelectorAll('.country-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            event.currentTarget.classList.add('selected');
+            
+            selectedCountry = { id, name, flag, destination };
+            document.getElementById('country-next-btn').disabled = false;
+        }
+
+        function showDashboard() {
+            document.getElementById('screen-country').classList.remove('active');
+            document.getElementById('screen-dashboard').classList.add('active');
+            
+            // Update dashboard with selected country
+            document.getElementById('team-name').textContent = selectedCountry.name;
+            document.getElementById('leaderboard-country').textContent = selectedCountry.name;
+            
+            // Initialize with group stage goals
+            updateGoalsForStage('group');
+        }
+
+        function showTerms() {
+            document.getElementById('screen-dashboard').classList.remove('active');
+            document.getElementById('screen-terms').classList.add('active');
+            document.getElementById('back-btn').classList.add('visible');
+        }
+
+        function updateGoals() {
+            const total = calculatedTurnoverGoals + teamGoals;
+            document.getElementById('total-goals').textContent = total;
+            document.getElementById('turnover-goals').textContent = calculatedTurnoverGoals;
+            document.getElementById('team-goals').textContent = teamGoals;
+        }
+
+        function updateGoalsForStage(stage) {
+            const data = stageGoalsData[stage];
+            calculatedTurnoverGoals = data.turnover;
+            teamGoals = data.team;
+            
+            // Update main counter
+            document.getElementById('total-goals').textContent = data.total;
+            document.getElementById('turnover-goals').textContent = data.turnover;
+            document.getElementById('team-goals').textContent = data.team;
+            
+            // Update turnover transactions
+            const transactionsHtml = data.transactions.map(t => `
+                <div style="padding: 10px; background: white; border-radius: 8px; margin-bottom: 8px;">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+                        <span>${t.name}</span>
+                        <span style="font-weight: 700;">${t.amount} AZN = ${t.goals} qol</span>
+                    </div>
+                    <div style="font-size: 12px; color: #999;">${t.date}</div>
+                </div>
+            `).join('');
+            document.getElementById('turnover-transactions').innerHTML = transactionsHtml;
+            
+            // Update team matches
+            const matchesHtml = data.matches.map(m => `
+                <div style="padding: 10px; background: white; border-radius: 8px; margin-bottom: 8px;">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+                        <span>${m.match}</span>
+                        <span style="font-weight: 700; color: #4CD964;">+${m.goals} qol</span>
+                    </div>
+                    <div style="font-size: 12px; color: #999;">${m.stage}</div>
+                </div>
+            `).join('');
+            document.getElementById('team-matches').innerHTML = matchesHtml;
+        }
+
+        function moveToStageManual(stage) {
+            currentStage = stage;
+            
+            // Update active button
+            document.querySelectorAll('.stage-btn').forEach(btn => btn.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+            
+            // Move airplane
+            const airplane = document.getElementById('airplane');
+            airplane.style.top = stagePositions[stage] + 'px';
+            
+            // Update progress fill
+            const progressPercent = (stagePositions[stage] - 40) / (360 - 40) * 100;
+            document.getElementById('progress-fill').style.height = progressPercent + '%';
+            
+            // Update stage points
+            updateStagePoints(stage);
+            
+            // Update stage details
+            updateStageDetails(stage);
+            
+            // Update goals for this stage
+            updateGoalsForStage(stage);
+        }
+
+        function moveToStage(stage) {
+            const btn = document.querySelector(`.stage-btn[onclick*="${stage}"]`);
+            if (btn) {
+                btn.click();
+            }
+        }
+
+        function updateStagePoints(currentStage) {
+            const stages = ['group', 'r16', 'quarter', 'semi', 'final'];
+            const currentIndex = stages.indexOf(currentStage);
+            
+            document.querySelectorAll('.stage-point').forEach((point, index) => {
+                if (index < currentIndex) {
+                    point.classList.add('completed');
+                    point.classList.remove('active');
+                    point.textContent = '✓';
+                } else if (index === currentIndex) {
+                    point.classList.remove('completed');
+                    point.classList.add('active');
+                    point.textContent = '⚽';
+                } else {
+                    point.classList.remove('completed', 'active');
+                    point.textContent = '🔒';
+                }
+            });
+        }
+
+        function updateStageDetails(stage) {
+            const config = stageConfig[stage];
+            
+            let limitText = '';
+            if (config.maxGoals === null) {
+                limitText = `
+                    <div class="info-box" style="margin-top: 15px; background: linear-gradient(135deg, #4CD964, #3DB855);">
+                        <div class="info-text" style="color: white;">
+                            <strong style="color: white;">🎯 Mərhələ şərtləri:</strong><br>
+                            • ✨ Limit yoxdur - Sınırsız qol!<br>
+                            • Nə qədər çox dövriyyə, bir o qədər çox qol
+                        </div>
+                    </div>
+                `;
+            } else {
+                limitText = `
+                    <div class="info-box" style="margin-top: 15px;">
+                        <div class="info-text">
+                            <strong style="color: #0066CC;">🎯 Mərhələ şərtləri:</strong><br>
+                            • Max limit: ${config.maxGoals} qol<br>
+                            • Bu mərhələdə maksimum ${config.maxGoals} qol qazana bilərsiniz
+                        </div>
+                    </div>
+                `;
+            }
+            
+            const detailsHtml = `
+                <div class="stage-header">🏆 ${config.label}</div>
+                <div class="match-list">
+                    ${Array(config.matches).fill(0).map((_, i) => `
+                        <div class="match-item">
+                            <div class="match-teams">Oyun ${i + 1}</div>
+                            <div class="match-goals">Hər 20 AZN = 1 qol</div>
+                        </div>
+                    `).join('')}
+                </div>
+                ${limitText}
+            `;
+            document.getElementById('stage-details').innerHTML = detailsHtml;
+        }
+
+        function toggleTurnoverDetails() {
+            const details = document.getElementById('turnover-details');
+            if (details.style.display === 'none') {
+                details.style.display = 'block';
+            } else {
+                details.style.display = 'none';
+            }
+        }
+
+        function toggleTeamGoals() {
+            const details = document.getElementById('team-goals-details');
+            if (details.style.display === 'none') {
+                details.style.display = 'block';
+            } else {
+                details.style.display = 'none';
+            }
+        }
+
+        // Draggable airplane
+        let isDragging = false;
+        let startY = 0;
+        const airplane = document.getElementById('airplane');
+
+        airplane.addEventListener('mousedown', startDrag);
+        airplane.addEventListener('touchstart', startDrag);
+
+        function startDrag(e) {
+            isDragging = true;
+            startY = e.type === 'mousedown' ? e.clientY : e.touches[0].clientY;
+            e.preventDefault();
+            
+            document.addEventListener('mousemove', drag);
+            document.addEventListener('touchmove', drag);
+            document.addEventListener('mouseup', stopDrag);
+            document.addEventListener('touchend', stopDrag);
+        }
+
+        function drag(e) {
+            if (!isDragging) return;
+            
+            const currentY = e.type === 'mousemove' ? e.clientY : e.touches[0].clientY;
+            const deltaY = currentY - startY;
+            
+            const currentTop = parseInt(airplane.style.top) || 40;
+            let newTop = currentTop + deltaY;
+            
+            // Constrain within bounds
+            newTop = Math.max(40, Math.min(360, newTop));
+            
+            airplane.style.top = newTop + 'px';
+            startY = currentY;
+            
+            // Snap to nearest stage
+            snapToStage(newTop);
+        }
+
+        function stopDrag() {
+            isDragging = false;
+            document.removeEventListener('mousemove', drag);
+            document.removeEventListener('touchmove', drag);
+            document.removeEventListener('mouseup', stopDrag);
+            document.removeEventListener('touchend', stopDrag);
+        }
+
+        function snapToStage(position) {
+            let closestStage = 'group';
+            let minDistance = Math.abs(position - stagePositions['group']);
+            
+            for (const [stage, pos] of Object.entries(stagePositions)) {
+                const distance = Math.abs(position - pos);
+                if (distance < minDistance) {
+                    minDistance = distance;
+                    closestStage = stage;
+                }
+            }
+            
+            if (minDistance < 30) {
+                currentStage = closestStage;
+                airplane.style.top = stagePositions[closestStage] + 'px';
+                
+                // Update UI
+                document.querySelectorAll('.stage-btn').forEach(btn => {
+                    btn.classList.remove('active');
+                    if (btn.getAttribute('onclick').includes(closestStage)) {
+                        btn.classList.add('active');
+                    }
+                });
+                
+                updateStagePoints(closestStage);
+                updateStageDetails(closestStage);
+                
+                // Update progress
+                const progressPercent = (stagePositions[closestStage] - 40) / (360 - 40) * 100;
+                document.getElementById('progress-fill').style.height = progressPercent + '%';
+            }
+        }
+
+        function goBack() {
+            const activeScreen = document.querySelector('.screen.active');
+            const screenId = activeScreen.id;
+            
+            if (screenId === 'screen-country') {
+                document.getElementById('screen-country').classList.remove('active');
+                document.getElementById('screen-home').classList.add('active');
+                document.getElementById('back-btn').classList.remove('visible');
+            } else if (screenId === 'screen-dashboard') {
+                document.getElementById('screen-dashboard').classList.remove('active');
+                document.getElementById('screen-country').classList.add('active');
+            } else if (screenId === 'screen-terms') {
+                document.getElementById('screen-terms').classList.remove('active');
+                document.getElementById('screen-dashboard').classList.add('active');
+            }
+        }
+
+        // Initialize
+        updateStageDetails('group');
+    </script>
+</body>
+</html>
